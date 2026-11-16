@@ -6,6 +6,7 @@ import CookieBanner from "@/app/(components)/CookieBanner";
 import ChatWidget from "@/app/(components)/ChatWidget";
 import PublicOnly from "@/app/(components)/PublicOnly";
 import VisitTracker from "@/app/(components)/VisitTracker";
+import ConfirmHost from "@/app/(components)/ConfirmHost";
 import { SITE } from "@/lib/site";
 
 // Inter (SIL Open Font License) – self-hosted, no requests to Google Fonts (DSGVO-friendly)
@@ -95,6 +96,7 @@ export default function RootLayout({ children }) {
           <CookieBanner />
         </PublicOnly>
         <VisitTracker />
+        <ConfirmHost />
       </body>
     </html>
   );

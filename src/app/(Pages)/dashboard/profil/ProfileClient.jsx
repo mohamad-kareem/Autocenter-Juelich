@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, KeyRound, Loader2, Lock, LogOut, Shield, User } from "lucide-react";
+import { AlertTriangle, Check, KeyRound, Loader2, LocateFixed, Lock, LogOut, Shield, User } from "lucide-react";
 import { initialsOf } from "@/app/(components)/UserMenu";
 
 export default function ProfileClient({ initialUser }) {
   const router = useRouter();
   const [user, setUser] = useState(initialUser);
   const [name, setName] = useState(initialUser.name);
+  const hasLocation = initialUser.companyLocation !== undefined;
+  const [location, setLocation] = useState(initialUser.companyLocation || "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
@@ -40,16 +42,61 @@ export default function ProfileClient({ initialUser }) {
     }
   }
 
+  /** browser location → address (OpenStreetMap) – still needs "Speichern" */
+  function locateMe() {
+    if (!navigator.geolocation) {
+      setMsg({ ok: false, text: "Dieser Browser kann den Standort nicht bestimmen." });
+      return;
+    }
+    setBusy("locate");
+    setMsg(null);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const res = await fetch(`/api/geo/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.address) throw new Error(data.error || "Zu diesem Standort wurde keine Adresse gefunden.");
+          setLocation(data.address);
+          // a PC without GPS only knows its position roughly (Wi-Fi / internet line)
+          const acc = Math.round(pos.coords.accuracy || 0);
+          setMsg(
+            acc > 60
+              ? { ok: false, text: `Der Standort ist nur ungefähr (± ${acc} m) – bitte Straße und Hausnummer prüfen und dann speichern.` }
+              : { ok: true, text: "Standort übernommen – bitte prüfen und speichern." },
+          );
+        } catch (err) {
+          setMsg({ ok: false, text: err.message });
+        } finally {
+          setBusy("");
+        }
+      },
+      (err) => {
+        setBusy("");
+        setMsg({ ok: false, text: err.code === 1 ? "Standort-Zugriff wurde nicht erlaubt (Browser-Einstellung)." : "Der Standort konnte nicht bestimmt werden." });
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    );
+  }
+
   async function saveAccount(e) {
     e.preventDefault();
-    const ok = await save({ name: name.trim() }, "account");
+    const ok = await save(
+      {
+        name: name.trim(),
+        ...(hasLocation ? { companyLocation: location.trim() } : {}),
+      },
+      "account",
+    );
     if (ok) setMsg({ ok: true, text: "Profil gespeichert." });
   }
 
   async function savePassword(e) {
     e.preventDefault();
     if (newPassword !== repeatPassword) {
-      setMsg({ ok: false, text: "Die neuen Passwörter stimmen nicht überein." });
+      setMsg({
+        ok: false,
+        text: "Die neuen Passwörter stimmen nicht überein.",
+      });
       return;
     }
     const ok = await save({ currentPassword, newPassword }, "password");
@@ -62,14 +109,14 @@ export default function ProfileClient({ initialUser }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="max-w-3xl space-y-4">
       {/* Identity card */}
-      <div className="card flex flex-wrap items-center gap-4 p-4">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-accent-500 text-lg font-bold text-white">
+      <div className="card flex flex-wrap items-center gap-4 px-4 py-3">
+        <span className="flex h-12 w-12 items-center justify-center rounded-[4px] border border-[#262b31] bg-gradient-to-b from-[#4b535d] to-[#343a42] text-base font-bold text-white">
           {initialsOf(user.name) || "?"}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold">{user.name}</h1>
+          <h2 className="truncate text-[15px] font-semibold text-ink">{user.name}</h2>
           <p className="truncate text-sm text-muted">{user.email}</p>
         </div>
         <span className="chip bg-canvas text-muted">
@@ -100,7 +147,7 @@ export default function ProfileClient({ initialUser }) {
         {/* Account data */}
         <form onSubmit={saveAccount} className="card p-4">
           <h2 className="flex items-center gap-2 text-base font-semibold">
-            <User className="h-4 w-4 text-brand-600" />
+            <User className="h-4 w-4 text-[#5a636e]" />
             Persönliche Daten
           </h2>
 
@@ -117,10 +164,36 @@ export default function ProfileClient({ initialUser }) {
                 <Lock className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{user.email}</span>
               </div>
-              <p className="mt-1 text-[11px] text-muted">
-                Die Login-Adresse kann nicht geändert werden.
-              </p>
+              <p className="mt-1 text-[11px] text-muted">Die Login-Adresse kann nicht geändert werden.</p>
             </div>
+            {hasLocation ? (
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="company-location" className="label">
+                    Firmenstandort
+                  </label>
+                  <button
+                    type="button"
+                    onClick={locateMe}
+                    disabled={busy === "locate"}
+                    className="mb-1 inline-flex items-center gap-1 text-[11.5px] font-medium text-brand-700 hover:text-brand-800 disabled:opacity-60"
+                    title="Adresse aus dem aktuellen Standort übernehmen"
+                  >
+                    {busy === "locate" ? <Loader2 className="h-3 w-3 animate-spin" /> : <LocateFixed className="h-3 w-3" />}
+                    Aktueller Standort
+                  </button>
+                </div>
+                <input
+                  id="company-location"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="field"
+                  placeholder="Straße Nr., PLZ Ort"
+                  autoComplete="street-address"
+                />
+                <p className="mt-1 text-[11px] text-muted">Die Fahrzeit zu allen Abholungen wird ab dieser Adresse berechnet.</p>
+              </div>
+            ) : null}
           </div>
 
           <button type="submit" disabled={busy === "account"} className="btn btn-primary btn-sm mt-4">
@@ -132,7 +205,7 @@ export default function ProfileClient({ initialUser }) {
         {/* Password */}
         <form onSubmit={savePassword} className="card p-4">
           <h2 className="flex items-center gap-2 text-base font-semibold">
-            <KeyRound className="h-4 w-4 text-brand-600" />
+            <KeyRound className="h-4 w-4 text-[#5a636e]" />
             Passwort ändern
           </h2>
 

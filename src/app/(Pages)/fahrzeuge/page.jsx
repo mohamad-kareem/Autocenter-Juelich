@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getCarsSafe } from "@/lib/mobilede";
-import { toCardCar } from "@/lib/cars";
+import { toCardCarsWithSold } from "@/lib/soldCars";
 import FahrzeugeClient from "./FahrzeugeClient";
 
 export const metadata = {
@@ -10,7 +10,7 @@ export const metadata = {
 };
 
 export default async function FahrzeugePage() {
-  const cars = (await getCarsSafe()).map(toCardCar);
+  const cars = await toCardCarsWithSold(await getCarsSafe());
 
   return (
     <Suspense fallback={<div className="container-ac py-20 text-center text-muted">Fahrzeuge werden geladen …</div>}>

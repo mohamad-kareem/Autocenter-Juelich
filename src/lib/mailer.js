@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 
 /** Same SMTP setup as the contact form (UDAG). Returns { sent, error }. */
-export async function sendMail({ to, cc, subject, html, text, replyTo }) {
+export async function sendMail({ to, cc, bcc, subject, html, text, replyTo, attachments }) {
   const host = process.env.SMTP_HOST || "smtps.udag.de";
   const port = Number(process.env.SMTP_PORT || 587);
   const user = String(process.env.SMTP_USER || "").trim();
@@ -24,7 +24,7 @@ export async function sendMail({ to, cc, subject, html, text, replyTo }) {
       greetingTimeout: 15000,
       socketTimeout: 20000,
     });
-    await transporter.sendMail({ from, to, cc, subject, html, text, replyTo });
+    await transporter.sendMail({ from, to, cc, bcc, subject, html, text, replyTo, attachments });
     return { sent: true, error: "" };
   } catch (err) {
     return { sent: false, error: String(err?.message || err).slice(0, 300) };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -9,6 +10,7 @@ import {
   ImageOff,
   Loader2,
   Mail,
+  MailCheck,
   Phone,
   RefreshCw,
   Search,
@@ -21,6 +23,7 @@ import {
   formatEuro,
   formatKm,
 } from "@/lib/tradeInOptions";
+import { confirmDialog } from "@/app/(components)/ConfirmHost";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 
@@ -167,7 +170,7 @@ export default function AnkaufClient({ canDelete = false }) {
   }
 
   async function remove() {
-    if (!detail || !window.confirm("Dieses Angebot mit allen Fotos endgültig löschen?")) return;
+    if (!detail || !(await confirmDialog("Dieses Angebot mit allen Fotos endgültig löschen?"))) return;
     setBusy(true);
     try {
       const res = await fetch(`/api/ankauf/${detail._id}`, { method: "DELETE" });
@@ -200,12 +203,15 @@ export default function AnkaufClient({ canDelete = false }) {
   return (
     <div className="mx-auto max-w-[1600px]">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="ind-plate flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Ankauf</h1>
+          <h1 className="ind-title">Ankauf</h1>
           <p className="text-sm text-muted">Fahrzeuge, die Kunden uns über „Auto verkaufen“ anbieten.</p>
         </div>
         <div className="flex items-center gap-2">
+          <Link href="/dashboard/ankauf/bestaetigung" className="btn btn-primary shrink-0">
+            <MailCheck /> Ankauf bestätigen
+          </Link>
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
             <input
@@ -223,7 +229,7 @@ export default function AnkaufClient({ canDelete = false }) {
       </div>
 
       {/* Tabs */}
-      <div className="no-scrollbar mt-4 flex gap-1 overflow-x-auto border-b border-line">
+      <div className="ind-seg no-scrollbar mt-4 inline-flex max-w-full overflow-x-auto">
         {TABS.map((t) => {
           const n = t.key ? counts[t.key] || 0 : counts.all || 0;
           return (
@@ -231,13 +237,10 @@ export default function AnkaufClient({ canDelete = false }) {
               key={t.key || "all"}
               type="button"
               onClick={() => setTab(t.key)}
-              className={cx(
-                "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-[12px] font-medium transition",
-                tab === t.key ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink",
-              )}
+              className={cx("ind-seg-btn", tab === t.key && "ind-seg-on")}
             >
               {t.label}
-              <span className="rounded-full bg-canvas px-1.5 text-[10px] text-muted">{n}</span>
+              <span className="ind-count">{n}</span>
             </button>
           );
         })}

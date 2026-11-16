@@ -35,6 +35,11 @@ const TradeInSchema = new mongoose.Schema(
     handledBy: { type: String, default: "" },
     handledAt: { type: Date, default: null },
     emailSent: { type: Boolean, default: false },
+    /** set when the purchase was confirmed from a listing link (Ankaufbestätigung) */
+    sourceUrl: { type: String, default: "", maxlength: 600 },
+    vin: { type: String, default: "", maxlength: 17 },
+    firstRegistration: { type: String, default: "", maxlength: 7 },
+    confirmedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

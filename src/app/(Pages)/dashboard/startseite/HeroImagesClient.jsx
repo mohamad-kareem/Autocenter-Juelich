@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ExternalLink,
   Eye,
   EyeOff,
   ImagePlus,
@@ -11,6 +12,7 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react";
+import { confirmDialog } from "@/app/(components)/ConfirmHost";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 
@@ -22,37 +24,26 @@ function formatBytes(n) {
 
 export default function HeroImagesClient() {
   return (
-    <div className="mx-auto max-w-[1600px] space-y-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Bilder der Startseite</h1>
-          <p className="text-sm text-muted">
-            Hintergrundbilder und das Foto im Abschnitt „Autokauf mit gutem
-            Gefühl“.
-          </p>
-        </div>
-        <Link href="/" target="_blank" className="btn btn-secondary btn-sm">
-          Startseite ansehen
-        </Link>
-      </div>
-
+    <div className="space-y-4">
       <ImageSection
         slot="hero"
-        title="Hintergrundbilder (großer Bereich oben)"
-        hint="Die Bilder wechseln auf der Startseite alle 8 Sekunden."
+        title="Hintergrundbilder"
+        hint="Großer Bereich oben · wechseln alle 8 Sekunden"
         ordered
+        action={
+          <Link href="/" target="_blank" className="btn btn-secondary btn-sm">
+            <ExternalLink className="h-3.5 w-3.5" />
+            Startseite ansehen
+          </Link>
+        }
       />
 
-      <ImageSection
-        slot="about"
-        title="Foto im Abschnitt „Autokauf mit gutem Gefühl“"
-        hint="Ein Bild, möglichst im Querformat (4:3)."
-      />
+      <ImageSection slot="about" title="Foto „Autokauf mit gutem Gefühl“" hint="Ein Bild, möglichst Querformat (4:3)" />
     </div>
   );
 }
 
-function ImageSection({ slot, title, hint, ordered = false }) {
+function ImageSection({ slot, title, hint, ordered = false, action = null }) {
   const [images, setImages] = useState([]);
   const [max, setMax] = useState(ordered ? 6 : 1);
   const [loading, setLoading] = useState(true);
@@ -149,7 +140,7 @@ function ImageSection({ slot, title, hint, ordered = false }) {
   }
 
   async function remove(id) {
-    if (!window.confirm("Dieses Bild wirklich löschen?")) return;
+    if (!(await confirmDialog("Dieses Bild wirklich löschen?"))) return;
     setBusyId(id);
     try {
       const res = await fetch(`/api/hero-images/${id}`, { method: "DELETE" });
@@ -191,59 +182,33 @@ function ImageSection({ slot, title, hint, ordered = false }) {
   const full = images.length >= max;
 
   return (
-    <section>
-      <h2 className="text-base font-semibold text-ink">{title}</h2>
-      <p className="mt-0.5 text-[13px] text-muted">{hint}</p>
-
-      {error ? (
-        <div className="mt-3 flex items-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-800">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          {error}
+    <section
+      onDragOver={(e) => {
+        e.preventDefault();
+        if (!full) setDragOver(true);
+      }}
+      onDragLeave={() => setDragOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragOver(false);
+        if (!full) uploadFiles(e.dataTransfer.files);
+      }}
+      className={cx("card overflow-hidden transition", dragOver && "ring-2 ring-inset ring-[#59616c]")}
+    >
+      {/* Header: title, count, upload */}
+      <div className="ind-toolbar flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+        <div className="mr-auto min-w-0">
+          <h2 className="text-[13.5px] font-semibold text-ink">
+            {title} <span className="ind-count ml-1 align-middle">{images.length}/{max}</span>
+          </h2>
+          <p className="text-[11.5px] text-muted">
+            {hint} · Bilder hierher ziehen · JPG, PNG, WebP, AVIF bis 12 MB
+          </p>
         </div>
-      ) : null}
-
-      {/* Upload */}
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragOver(false);
-          if (!full) uploadFiles(e.dataTransfer.files);
-        }}
-        className={cx(
-          "mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-dashed px-4 py-4 transition",
-          dragOver
-            ? "border-brand-500 bg-brand-50"
-            : "border-line-strong bg-white",
-          full && "opacity-60",
-        )}
-      >
-        <p className="flex items-center gap-2.5 text-[13px] text-muted">
-          <UploadCloud className="h-5 w-5 shrink-0 text-brand-600" />
-          <span>
-            <span className="block font-medium text-ink">
-              Bild hierher ziehen oder auswählen
-            </span>
-            JPG, PNG, WebP oder AVIF · max. 12 MB · {images.length} von {max}{" "}
-            belegt
-          </span>
-        </p>
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={uploading || full}
-          className="btn btn-primary btn-sm"
-        >
-          {uploading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <ImagePlus className="h-4 w-4" />
-          )}
-          {uploading ? "Wird hochgeladen …" : "Bild auswählen"}
+        {action}
+        <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading || full} className="btn btn-primary btn-sm">
+          {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
+          {uploading ? "Lädt …" : "Bild hinzufügen"}
         </button>
         <input
           ref={inputRef}
@@ -258,127 +223,102 @@ function ImageSection({ slot, title, hint, ordered = false }) {
         />
       </div>
 
-      {/* List */}
-      <div className="mt-3">
+      {error ? (
+        <div className="mx-4 mt-3 flex items-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-[12.5px] text-rose-800">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          {error}
+        </div>
+      ) : null}
+
+      {/* Thumbnails */}
+      <div className="p-4">
         {loading ? (
-          <div className="card flex items-center justify-center gap-2 p-8 text-sm text-muted">
+          <p className="flex items-center gap-2 text-[12.5px] text-muted">
             <Loader2 className="h-4 w-4 animate-spin" />
             Bilder werden geladen …
-          </div>
+          </p>
         ) : !images.length ? (
-          <div className="card p-8 text-center text-[13px] text-muted">
-            Noch kein eigenes Bild – es wird das mitgelieferte Foto angezeigt.
-          </div>
-        ) : (
-          <ul
-            className={cx(
-              "grid gap-3",
-              max > 1 ? "sm:grid-cols-2 xl:grid-cols-3" : "sm:max-w-md",
-            )}
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line-strong px-4 py-5 text-[12.5px] text-muted hover:text-ink"
           >
+            <UploadCloud className="h-4 w-4" />
+            Noch kein eigenes Bild – es wird das mitgelieferte Foto angezeigt.
+          </button>
+        ) : (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {images.map((img, i) => (
-              <li
-                key={img._id}
-                className={cx(
-                  "card overflow-hidden",
-                  !img.active && "opacity-70",
-                )}
-              >
-                <div className="relative aspect-[16/9] bg-canvas">
+              <li key={img._id} className="overflow-hidden rounded-md border border-line bg-white">
+                <div
+                  className="relative aspect-[16/10] bg-canvas"
+                  title={`${img.fileName || "Bild"} · ${formatBytes(img.bytes)}${img.width ? ` · ${img.width}×${img.height}` : ""}`}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={img.url}
-                    alt={img.alt}
-                    className="h-full w-full object-cover"
-                  />
+                  <img src={img.url} alt={img.alt} className={cx("h-full w-full object-cover", !img.active && "opacity-45 grayscale")} />
                   {ordered ? (
-                    <span className="chip absolute left-2 top-2 bg-navy-950/70 text-white">
-                      {i + 1}. Bild
+                    <span className="absolute left-1.5 top-1.5 rounded-[3px] bg-[#2b3138]/80 px-1.5 text-[10.5px] font-semibold leading-[18px] text-white">
+                      {i + 1}
                     </span>
                   ) : null}
                   {!img.active ? (
-                    <span className="chip absolute right-2 top-2 bg-slate-900/80 text-white">
+                    <span className="absolute right-1.5 top-1.5 rounded-[3px] bg-[#2b3138]/80 px-1.5 text-[10px] font-semibold leading-[18px] text-white">
                       Ausgeblendet
                     </span>
                   ) : null}
                 </div>
 
-                <div className="space-y-2.5 p-3">
-                  <p
-                    className="truncate text-xs text-muted"
-                    title={img.fileName}
-                  >
-                    {img.fileName || "Bild"} · {formatBytes(img.bytes)}
-                    {img.width ? ` · ${img.width}×${img.height}` : ""}
-                  </p>
-
-                  <div>
-                    <label className="label" htmlFor={`alt-${img._id}`}>
-                      Bildbeschreibung (Alt-Text)
-                    </label>
-                    <input
-                      id={`alt-${img._id}`}
-                      defaultValue={img.alt}
-                      onBlur={(e) => {
-                        const value = e.target.value.trim();
-                        if (value !== img.alt) patch(img._id, { alt: value });
-                      }}
-                      className="field h-8 text-[13px]"
-                      placeholder="z. B. Showroom mit Gebrauchtwagen"
-                    />
-                  </div>
-
-                  {ordered && images.length > 1 ? (
-                    <div>
-                      <label className="label" htmlFor={`pos-${img._id}`}>
-                        Reihenfolge
-                      </label>
+                <div className="space-y-1.5 p-2">
+                  <input
+                    aria-label="Bildbeschreibung (Alt-Text)"
+                    defaultValue={img.alt}
+                    onBlur={(e) => {
+                      const value = e.target.value.trim();
+                      if (value !== img.alt) patch(img._id, { alt: value });
+                    }}
+                    className="field h-7 px-2 text-[12px]"
+                    placeholder="Bildbeschreibung"
+                  />
+                  <div className="flex items-center gap-1.5">
+                    {ordered && images.length > 1 ? (
                       <select
-                        id={`pos-${img._id}`}
+                        aria-label="Reihenfolge"
                         value={i}
-                        onChange={(e) =>
-                          moveTo(img._id, Number(e.target.value))
-                        }
+                        onChange={(e) => moveTo(img._id, Number(e.target.value))}
                         disabled={busyId === img._id}
-                        className="field h-8 text-[13px]"
+                        className="field h-7 min-w-0 flex-1 px-1.5 text-[12px]"
                       >
                         {images.map((_, index) => (
                           <option key={index} value={index}>
-                            {index + 1}. Bild{" "}
-                            {index === 0 ? "(wird zuerst gezeigt)" : ""}
+                            Platz {index + 1}
                           </option>
                         ))}
                       </select>
-                    </div>
-                  ) : null}
-
-                  <div className="flex items-center gap-2 border-t border-line pt-2.5">
-                    <button
-                      type="button"
-                      onClick={() => patch(img._id, { active: !img.active })}
-                      disabled={busyId === img._id}
-                      className="btn btn-secondary btn-sm"
-                    >
-                      {img.active ? (
-                        <EyeOff className="h-3.5 w-3.5" />
-                      ) : (
-                        <Eye className="h-3.5 w-3.5" />
-                      )}
-                      {img.active ? "Ausblenden" : "Einblenden"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => remove(img._id)}
-                      disabled={busyId === img._id}
-                      className="btn btn-sm ml-auto border border-rose-200 text-rose-700 hover:bg-rose-50"
-                    >
-                      {busyId === img._id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="h-3.5 w-3.5" />
-                      )}
-                      Löschen
-                    </button>
+                    ) : (
+                      <span className="flex-1" />
+                    )}
+                    <span className="ind-actions shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => patch(img._id, { active: !img.active })}
+                        disabled={busyId === img._id}
+                        className="ind-act"
+                        title={img.active ? "Ausblenden" : "Einblenden"}
+                        aria-label={img.active ? "Ausblenden" : "Einblenden"}
+                      >
+                        {img.active ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => remove(img._id)}
+                        disabled={busyId === img._id}
+                        className="ind-act ind-act-danger"
+                        title="Löschen"
+                        aria-label="Löschen"
+                      >
+                        {busyId === img._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                      </button>
+                    </span>
                   </div>
                 </div>
               </li>

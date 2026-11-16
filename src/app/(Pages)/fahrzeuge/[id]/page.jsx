@@ -23,6 +23,8 @@ import CarCard from "@/app/(components)/CarCard";
 import { fetchSingleAd, getCarsSafe, mapAdToUiCar } from "@/lib/mobilede";
 import { formatKm, formatPrice, prettyBrand, toCardCar } from "@/lib/cars";
 import { SITE } from "@/lib/site";
+import { getSoldLookup, isSold, toCardCarsWithSold } from "@/lib/soldCars";
+import StaffCarActions from "./StaffCarActions";
 
 /* ----------------------------- helpers ----------------------------- */
 
@@ -182,7 +184,8 @@ export default async function CarDetailPage({ params }) {
   const ad = await loadAd(id);
   if (!ad) notFound();
 
-  const card = toCardCar(mapAdToUiCar(ad));
+  const sold = isSold(await getSoldLookup(), { id: String(ad.mobileAdId || id), vin: ad.vin });
+  const card = { ...toCardCar(mapAdToUiCar(ad)), sold };
   const images = Array.isArray(ad.images) ? ad.images.map((i) => i?.ref).filter(Boolean) : [];
 
   const priceGross = ad?.price?.consumerPriceGross;
@@ -273,7 +276,7 @@ export default async function CarDetailPage({ params }) {
 
   const descBlocks = parseDescription(ad.description);
 
-  const all = (await getCarsSafe()).map(toCardCar).filter((c) => c.id !== card.id && !c.reserved);
+  const all = (await toCardCarsWithSold(await getCarsSafe())).filter((c) => c.id !== card.id && !c.reserved && !c.sold);
   const similar = [
     ...all.filter((c) => c.brand === card.brand),
     ...all
@@ -309,7 +312,14 @@ export default async function CarDetailPage({ params }) {
       <div className="container-ac mt-4 grid gap-4 lg:grid-cols-12 lg:gap-5">
         {/* Left column */}
         <div className="min-w-0 space-y-4 lg:col-span-8">
-          <ImageSlider images={images} alt={card.title} />
+          <div className="relative overflow-hidden rounded-lg">
+            <ImageSlider images={images} alt={card.title} />
+            {sold ? (
+              <span className="pointer-events-none absolute -left-12 top-7 z-20 w-52 -rotate-45 bg-rose-600 py-1.5 text-center text-[12px] font-bold uppercase tracking-[0.2em] text-white shadow-[0_3px_10px_rgba(0,0,0,0.3)]">
+                Verkauft
+              </span>
+            ) : null}
+          </div>
 
           {/* Title (mobile) */}
           <div className="card p-4 lg:hidden">
@@ -386,11 +396,21 @@ export default async function CarDetailPage({ params }) {
         {/* Right column – sticky contact card */}
         <aside className="lg:col-span-4">
           <div className="space-y-3 lg:sticky lg:top-[88px]">
+            <StaffCarActions adId={card.id} name={card.title} sold={sold} />
             <div className="card p-4">
               <div className="hidden lg:block">
                 <TitleBlock card={card} ad={ad} priceGross={priceGross} />
               </div>
 
+              {sold ? (
+                <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-3 text-[13px] lg:mt-4">
+                  <p className="font-semibold text-rose-800">Dieses Fahrzeug ist verkauft.</p>
+                  <p className="mt-0.5 text-rose-800/80">Gerne finden wir ein ähnliches Auto für Sie.</p>
+                  <Link href="/fahrzeuge" className="btn btn-secondary mt-2.5 w-full">
+                    Alle Fahrzeuge ansehen
+                  </Link>
+                </div>
+              ) : (
               <div className="grid gap-2 lg:mt-4">
                 <a href={SITE.phoneHref} className="btn btn-primary btn-lg w-full">
                   <Phone className="h-4 w-4" />
@@ -405,8 +425,10 @@ export default async function CarDetailPage({ params }) {
                   Nachricht senden
                 </Link>
               </div>
+              )}
             </div>
 
+            {!sold ? (
             <Link
               href={contactHref("Finanzierung anfragen")}
               className="group card flex items-center gap-3 p-3 transition hover:border-brand-200"
@@ -420,6 +442,7 @@ export default async function CarDetailPage({ params }) {
               </span>
               <ChevronRight className="h-4 w-4 text-muted" />
             </Link>
+            ) : null}
 
             <Link
               href="/garantie"
@@ -478,8 +501,9 @@ export default async function CarDetailPage({ params }) {
         </section>
       ) : null}
 
-      {/* Mobile sticky action bar */}
-      <style>{"@media (max-width: 1023px) { body { padding-bottom: 56px; } }"}</style>
+      {/* Mobile sticky action bar (not for sold cars) */}
+      {!sold ? <style>{"@media (max-width: 1023px) { body { padding-bottom: 56px; } }"}</style> : null}
+      {!sold ? (
       <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-line bg-white p-2 lg:hidden">
         <a href={SITE.phoneHref} className="btn btn-secondary flex-1">
           <Phone className="h-4 w-4" />
@@ -490,6 +514,7 @@ export default async function CarDetailPage({ params }) {
           Anfragen
         </Link>
       </div>
+      ) : null}
     </div>
   );
 }
@@ -498,7 +523,11 @@ function TitleBlock({ card, ad, priceGross }) {
   return (
     <div>
       <div className="flex flex-wrap gap-1.5">
-        {card.reserved ? <span className="chip bg-amber-100 text-amber-800">Reserviert</span> : null}
+        {card.sold ? (
+          <span className="chip bg-rose-600 text-white">Verkauft</span>
+        ) : card.reserved ? (
+          <span className="chip bg-amber-100 text-amber-800">Reserviert</span>
+        ) : null}
         {ad.warranty === true ? (
           <span className="chip bg-emerald-50 text-emerald-700">
             <ShieldCheck className="h-3.5 w-3.5" /> Garantie

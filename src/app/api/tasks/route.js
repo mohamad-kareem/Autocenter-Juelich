@@ -4,7 +4,7 @@ import dbConnect from "@/lib/mongodb";
 import Task from "@/app/models/Task";
 import { DAY_RE, getSessionUser, readCategory, serializeTask } from "@/lib/tasks";
 
-/** GET /api/tasks?from=YYYY-MM-DD&to=YYYY-MM-DD */
+/** GET /api/tasks?from=YYYY-MM-DD&to=YYYY-MM-DD | ?vehicle=<id> */
 export async function GET(req) {
   const user = await getSessionUser();
   if (!user?.userId) return Response.json({ error: "Nicht angemeldet." }, { status: 401 });
@@ -14,7 +14,16 @@ export async function GET(req) {
   const to = searchParams.get("to");
 
   const filter = {};
-  if (DAY_RE.test(from || "") && DAY_RE.test(to || "")) filter.day = { $gte: from, $lte: to };
+  if (DAY_RE.test(from || "") && DAY_RE.test(to || "")) {
+    filter.day = { $gte: from, $lte: to };
+    // Wochenplan: tasks of a car (Fahrzeugverwaltung, Kaufvertrag, Privatvertrag) are shown on the car cards instead
+    filter.vehicleId = null;
+    filter.contractId = null;
+    filter.privateContractId = null;
+  }
+  // tasks of one car (contract panel, vehicle management, dashboard cards)
+  const vehicle = searchParams.get("vehicle");
+  if (vehicle && /^[a-f\d]{24}$/i.test(vehicle)) filter.vehicleId = vehicle;
 
   try {
     await dbConnect();

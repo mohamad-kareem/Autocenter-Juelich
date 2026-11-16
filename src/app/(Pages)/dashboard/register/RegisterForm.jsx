@@ -61,19 +61,14 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="max-w-sm">
       <div className="card p-5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-            <UserPlus className="h-5 w-5" />
-          </span>
-          <div>
-            <h1 className="text-2xl font-bold">Benutzer erstellen</h1>
-            <p className="text-sm text-muted">Nur Administratoren können neue Konten anlegen.</p>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <UserPlus className="h-4 w-4 text-[#5a636e]" />
+          Benutzer erstellen
+        </h2>
+        <p className="mt-0.5 text-[12.5px] text-muted">Nur Administratoren können neue Konten anlegen.</p>
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <label htmlFor="name" className="label">
               Vollständiger Name
@@ -106,26 +101,16 @@ export default function RegisterForm() {
           </div>
 
           <div>
-            <span className="label">Rolle</span>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                ["user", "Mitarbeiter"],
-                ["admin", "Administrator"],
-              ].map(([value, label]) => (
-                <label
-                  key={value}
-                  className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-[15px] font-medium transition ${
-                    form.role === value ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line-strong text-body hover:border-brand-500"
-                  }`}
-                >
-                  <input type="radio" name="role" value={value} checked={form.role === value} onChange={handleChange} />
-                  {label}
-                </label>
-              ))}
-            </div>
+            <label htmlFor="role" className="label">
+              Rolle
+            </label>
+            <select id="role" name="role" value={form.role} onChange={handleChange} className="field">
+              <option value="user">Mitarbeiter</option>
+              <option value="admin">Administrator</option>
+            </select>
           </div>
 
-          <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
+          <button type="submit" disabled={loading} className="btn btn-primary w-full">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {loading ? "Wird erstellt …" : "Konto erstellen"}
           </button>

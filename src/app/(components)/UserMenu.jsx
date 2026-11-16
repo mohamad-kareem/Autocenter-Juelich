@@ -87,7 +87,7 @@ export default function UserMenu({ user, variant = "dark", showWebsiteLink = tru
             <MenuLink href="/dashboard" icon={LayoutDashboard} onClick={() => setOpen(false)}>
               Dashboard
             </MenuLink>
-            <MenuLink href="/dashboard/profil" icon={UserCog} onClick={() => setOpen(false)}>
+            <MenuLink href="/dashboard/einstellungen" icon={UserCog} onClick={() => setOpen(false)}>
               Mein Profil
             </MenuLink>
             {showWebsiteLink ? (

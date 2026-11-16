@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { confirmDialog } from "@/app/(components)/ConfirmHost";
 
 const ENTRIES_PER_PAGE = 15;
 
@@ -207,7 +208,7 @@ export default function ZeiterfassungClient() {
   }
 
   async function handleDelete(id) {
-    if (!window.confirm("Möchten Sie diesen Eintrag wirklich löschen?")) {
+    if (!(await confirmDialog("Möchten Sie diesen Eintrag wirklich löschen?"))) {
       return;
     }
 
@@ -307,10 +308,10 @@ export default function ZeiterfassungClient() {
 
   return (
     <div className="mx-auto max-w-[1600px]">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="ind-plate flex flex-col gap-4 px-4 py-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Zeiterfassung</h1>
-          <p className="mt-1 text-muted">Übersicht und Verwaltung der Stempelzeiten.</p>
+          <h1 className="ind-title">Zeiterfassung</h1>
+          <p className="text-[12.5px] text-muted">Übersicht und Verwaltung der Stempelzeiten.</p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2">

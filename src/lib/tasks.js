@@ -23,5 +23,7 @@ export function serializeTask(doc) {
     assignee: doc.assignee || "",
     sort: Number(doc.sort || 0),
     createdBy: doc.createdBy || "",
+    vehicleId: doc.vehicleId ? String(doc.vehicleId) : "",
+    contractId: doc.contractId ? String(doc.contractId) : "",
   };
 }

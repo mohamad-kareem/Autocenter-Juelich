@@ -41,10 +41,14 @@ export default function CarCard({ car, layout = "grid", priority = false, classN
           fill
           priority={priority}
           unoptimized={isRemoteImage(car.image)}
-          className="object-cover"
+          className={cx("object-cover", car.sold && "grayscale-[40%]")}
           sizes={isList ? "240px" : "(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 290px"}
         />
-        {car.reserved ? (
+        {car.sold ? (
+          <span className="pointer-events-none absolute -left-10 top-[18px] z-10 w-40 -rotate-45 bg-rose-600 py-1 text-center text-[10.5px] font-bold uppercase tracking-[0.16em] text-white shadow-[0_2px_8px_rgba(0,0,0,0.25)]">
+            Verkauft
+          </span>
+        ) : car.reserved ? (
           <span className="chip absolute left-2 top-2 bg-amber-400 text-amber-950">Reserviert</span>
         ) : null}
         {car.imageCount > 1 ? (

@@ -95,10 +95,10 @@ export default function StempeluhrClient({ user }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="ind-plate flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div>
-          <h1 className="text-2xl font-bold">Stempeluhr</h1>
-          <p className="mt-1 text-muted">Ein- und Ausstempeln für Ihren Arbeitstag.</p>
+          <h1 className="ind-title">Stempeluhr</h1>
+          <p className="text-[12.5px] text-muted">Ein- und Ausstempeln für Ihren Arbeitstag.</p>
         </div>
         <p className="text-sm text-muted">
           Angemeldet als <span className="font-semibold text-ink">{user.name}</span>

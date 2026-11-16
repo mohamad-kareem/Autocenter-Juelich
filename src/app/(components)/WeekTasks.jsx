@@ -91,7 +91,7 @@ async function api(url, options) {
  * Weekly task planner shared by the team.
  * Drag tasks between days, double-click to rename, colour = task type.
  */
-export default function WeekTasks({ tall = false }) {
+export default function WeekTasks({ tall = false, showNav = true }) {
   const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
   const [tasks, setTasks] = useState([]);
   const [error, setError] = useState("");
@@ -203,8 +203,9 @@ export default function WeekTasks({ tall = false }) {
 
   return (
     <section className="card overflow-hidden">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-3 py-2">
+      {/* Toolbar (week switch) – hidden on the Übersicht */}
+      {showNav ? (
+      <div className="ind-toolbar flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -241,11 +242,12 @@ export default function WeekTasks({ tall = false }) {
         </div>
 
       </div>
+      ) : null}
 
       {error ? <p className="border-b border-rose-100 bg-rose-50 px-4 py-2 text-[12px] text-rose-800">{error}</p> : null}
 
       {/* Day header row */}
-      <div className="hidden border-b border-line bg-canvas/60 md:grid md:grid-cols-7">
+      <div className="ind-dayhead hidden md:grid md:grid-cols-7">
         {days.map((day, i) => (
           <div
             key={day.key}

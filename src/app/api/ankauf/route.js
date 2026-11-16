@@ -181,7 +181,8 @@ export async function GET(req) {
   const status = searchParams.get("status");
   const q = str(searchParams.get("q"), 80);
 
-  const filter = {};
+  // purchases confirmed via "Ankauf bestätigen" live in "Abholungen"
+  const filter = { confirmedAt: null };
   if (["new", "checking", "offer", "bought", "declined"].includes(status)) filter.status = status;
   if (q) {
     const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
@@ -192,8 +193,8 @@ export async function GET(req) {
     await dbConnect();
     const [docs, grouped, unread] = await Promise.all([
       TradeIn.find(filter).sort({ createdAt: -1 }).limit(200).maxTimeMS(3000).lean(),
-      TradeIn.aggregate([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
-      TradeIn.countDocuments({ read: false }),
+      TradeIn.aggregate([{ $match: { confirmedAt: null } }, { $group: { _id: "$status", n: { $sum: 1 } } }]),
+      TradeIn.countDocuments({ read: false, confirmedAt: null }),
     ]);
     const counts = { all: 0, unread };
     for (const g of grouped) {

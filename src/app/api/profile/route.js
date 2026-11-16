@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import dbConnect from "@/lib/mongodb";
 import User from "@/app/models/User";
 import { signToken, verifyToken } from "@/lib/auth";
+import { getCompanyLocation, setCompanyLocation } from "@/lib/travel";
 
 const PASSWORD_RULE = /^(?=.*[!@#$%^&*()_\-+=[\]{};':"\\|,.<>/?`~]).{6,}$/;
 
@@ -34,6 +35,7 @@ export async function GET() {
         email: user.email,
         role: user.role,
         createdAt: user.createdAt,
+        companyLocation: await getCompanyLocation(),
       },
     });
   } catch (err) {
@@ -60,6 +62,8 @@ export async function PATCH(req) {
   const name = typeof body?.name === "string" ? body.name.trim().slice(0, 80) : null;
   const newPassword = typeof body?.newPassword === "string" ? body.newPassword.trim() : "";
   const currentPassword = typeof body?.currentPassword === "string" ? body.currentPassword : "";
+  // company location (start of the pickups) – one for the whole company
+  const companyLocation = typeof body?.companyLocation === "string" ? body.companyLocation : null;
 
   if (name !== null && name.length < 2) {
     return NextResponse.json({ error: "Der Name muss mindestens 2 Zeichen haben." }, { status: 400 });
@@ -87,6 +91,7 @@ export async function PATCH(req) {
     }
 
     if (name !== null) user.name = name;
+    const location = companyLocation !== null ? await setCompanyLocation(companyLocation, user.name) : undefined;
     if (newPassword) user.password = await bcrypt.hash(newPassword, 10);
 
     await user.save();
@@ -101,7 +106,7 @@ export async function PATCH(req) {
 
     const response = NextResponse.json({
       ok: true,
-      user: { id: String(user._id), name: user.name, email: user.email, role: user.role },
+      user: { id: String(user._id), name: user.name, email: user.email, role: user.role, ...(location !== undefined ? { companyLocation: location } : {}) },
     });
 
     response.cookies.set("token", token, {

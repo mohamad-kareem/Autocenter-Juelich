@@ -19,6 +19,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { confirmDialog } from "@/app/(components)/ConfirmHost";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 
@@ -184,7 +185,7 @@ export default function AnfragenClient({ canDelete = false }) {
   }
 
   async function remove(id) {
-    if (!window.confirm("Diese Anfrage endgültig löschen?")) return;
+    if (!(await confirmDialog("Diese Anfrage endgültig löschen?"))) return;
     setBusy(true);
     try {
       const res = await fetch(`/api/messages/${id}`, { method: "DELETE" });
@@ -213,9 +214,9 @@ export default function AnfragenClient({ canDelete = false }) {
   return (
     <div className="mx-auto max-w-[1600px]">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="ind-plate flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Anfragen</h1>
+          <h1 className="ind-title">Anfragen</h1>
           <p className="text-sm text-muted">
             Alle Nachrichten aus dem Kontaktformular – zusätzlich zur E-Mail.
           </p>
@@ -245,7 +246,7 @@ export default function AnfragenClient({ canDelete = false }) {
       </div>
 
       {/* Tabs */}
-      <div className="no-scrollbar mt-4 flex gap-1 overflow-x-auto border-b border-line">
+      <div className="ind-seg no-scrollbar mt-4 inline-flex max-w-full overflow-x-auto">
         {TABS.map((t) => {
           const active = tab === t.key;
           const count = counts?.[t.countKey] ?? 0;
@@ -257,20 +258,10 @@ export default function AnfragenClient({ canDelete = false }) {
                 setTab(t.key);
                 setSelectedId(null);
               }}
-              className={cx(
-                "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-[13px] font-medium transition",
-                active ? "border-brand-600 text-brand-700" : "border-transparent text-muted hover:text-ink",
-              )}
+              className={cx("ind-seg-btn", active && "ind-seg-on")}
             >
               {t.label}
-              <span
-                className={cx(
-                  "rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
-                  active ? "bg-brand-50 text-brand-700" : "bg-canvas text-muted",
-                )}
-              >
-                {count}
-              </span>
+              <span className="ind-count">{count}</span>
             </button>
           );
         })}

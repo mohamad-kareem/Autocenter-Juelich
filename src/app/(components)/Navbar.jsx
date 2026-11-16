@@ -249,7 +249,7 @@ export default function Navbar() {
               <Link href="/dashboard" className="btn btn-ghost-light btn-sm rounded-full">
                 Dashboard
               </Link>
-              <Link href="/dashboard/profil" className="btn btn-ghost-light btn-sm rounded-full">
+              <Link href="/dashboard/einstellungen" className="btn btn-ghost-light btn-sm rounded-full">
                 Profil
               </Link>
             </div>

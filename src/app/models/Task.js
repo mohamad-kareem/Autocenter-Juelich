@@ -15,10 +15,17 @@ const TaskSchema = new mongoose.Schema(
     sort: { type: Number, default: 0 },
     createdBy: { type: String, default: "", trim: true },
     doneAt: { type: Date, default: null },
+    /** Set for tasks that belong to a car (special agreements of a contract, TÜV …). */
+    vehicleId: { type: mongoose.Schema.Types.ObjectId, ref: "Vehicle", default: null, index: true },
+    contractId: { type: mongoose.Schema.Types.ObjectId, ref: "Contract", default: null },
+    privateContractId: { type: mongoose.Schema.Types.ObjectId, ref: "PrivateContract", default: null },
   },
   { timestamps: true },
 );
 
 TaskSchema.index({ day: 1, sort: 1, createdAt: 1 });
+
+// A running dev server keeps the old model after a change – recompile when a new field is missing
+if (mongoose.models.Task && !mongoose.models.Task.schema.path("privateContractId")) mongoose.deleteModel("Task");
 
 export default mongoose.models.Task || mongoose.model("Task", TaskSchema);

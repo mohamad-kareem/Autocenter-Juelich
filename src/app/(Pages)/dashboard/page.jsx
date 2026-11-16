@@ -1,10 +1,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Car, CircleDot, Clock, Mail } from "lucide-react";
+import { ArrowRight, Car, CircleDot, Clock, Mail } from "lucide-react";
 import { verifyToken } from "@/lib/auth";
 import { getDashboardData, formatHours } from "@/lib/dashboard";
 import WeekTasks from "@/app/(components)/WeekTasks";
+import SoldCarsBoard from "@/app/(components)/sales/SoldCarsBoard";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 
@@ -18,7 +19,6 @@ const STATUS_STYLE = {
 
 const TONES = {
   blue: { bar: "bg-blue-500", icon: "bg-blue-50 text-blue-600", pill: "bg-blue-50 text-blue-700" },
-  violet: { bar: "bg-violet-500", icon: "bg-violet-50 text-violet-600", pill: "bg-violet-50 text-violet-700" },
   emerald: { bar: "bg-emerald-500", icon: "bg-emerald-50 text-emerald-600", pill: "bg-emerald-50 text-emerald-700" },
   amber: { bar: "bg-amber-500", icon: "bg-amber-50 text-amber-600", pill: "bg-emerald-50 text-emerald-700" },
 };
@@ -33,25 +33,10 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const isAdmin = user.role === "admin";
-  const { messages, week, tasks, cars } = await getDashboardData({ userId: user.userId, isAdmin });
+  const { messages, week, cars, sold } = await getDashboardData({ userId: user.userId, isAdmin });
 
-  const hour = Number(
-    new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(new Date()),
-  );
-  const greeting = hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
-  const today = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", dateStyle: "full" }).format(new Date());
 
   const onDutyNames = week.onDuty.map((d) => String(d.name || "").split(" ")[0]).filter(Boolean);
-
-  const tasksTile = {
-    label: "Aufgaben heute",
-    value: tasks.today,
-    hint: `${tasks.week} diese Woche`,
-    alert: tasks.today > 0,
-    href: "/dashboard/wochenplan",
-    icon: CalendarCheck,
-    tone: "violet",
-  };
 
   const messagesTile = {
     label: "Neue Anfragen",
@@ -66,7 +51,6 @@ export default async function DashboardPage() {
   const stats = isAdmin
     ? [
         messagesTile,
-        tasksTile,
         {
           label: "Fahrzeuge online",
           value: cars ?? "–",
@@ -88,7 +72,6 @@ export default async function DashboardPage() {
       ]
     : [
         messagesTile,
-        tasksTile,
         {
           label: "Diese Woche",
           value: formatHours(week.totalMinutes),
@@ -110,15 +93,9 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-4">
-      {/* Greeting + compact KPI strip */}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-        <h1 className="font-display text-[26px] leading-tight text-ink">
-          {greeting}, {String(user.name || "").split(" ")[0]}
-        </h1>
-        <p className="text-[12px] text-muted">{today}</p>
-      </div>
+      {/* Compact KPI strip */}
 
-      <div className={cx("card grid divide-line overflow-hidden", "grid-cols-2 lg:grid-cols-4 lg:divide-x")}>
+      <div className="card grid grid-cols-2 divide-line overflow-hidden lg:grid-cols-3 lg:divide-x">
         {stats.map(({ icon: Icon, ...s }, i) => {
           const tone = TONES[s.tone] || TONES.blue;
           const isZero = s.value === 0;
@@ -131,9 +108,10 @@ export default async function DashboardPage() {
                 "group relative flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-canvas/60",
                 i % 2 === 1 && "border-l border-line lg:border-l-0",
                 i > 1 && "border-t border-line lg:border-t-0",
+                i === stats.length - 1 && "col-span-2 lg:col-span-1",
               )}
             >
-              <span className={cx("absolute inset-y-3 left-0 w-[3px] rounded-r-full", tone.bar)} aria-hidden />
+              <span className={cx("absolute inset-y-0 left-0 w-[3px]", tone.bar)} aria-hidden />
               <span className="min-w-0">
                 <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-muted">
                   {s.label}
@@ -150,7 +128,7 @@ export default async function DashboardPage() {
                   {s.hint ? (
                     <span
                       className={cx(
-                        "inline-flex min-w-0 items-center gap-1 truncate rounded-full px-1.5 py-0.5 text-[10.5px] font-medium",
+                        "inline-flex min-w-0 items-center gap-1 truncate rounded-[3px] px-1.5 py-0.5 text-[10.5px] font-medium",
                         s.alert || s.live ? tone.pill : "bg-canvas text-muted",
                       )}
                     >
@@ -162,7 +140,7 @@ export default async function DashboardPage() {
               </span>
               <span
                 className={cx(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition group-hover:scale-105",
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] transition group-hover:scale-105",
                   tone.icon,
                 )}
               >
@@ -173,9 +151,10 @@ export default async function DashboardPage() {
         })}
       </div>
 
+      <SoldCarsBoard cars={sold} />
 
       <div id="wochenplan" className="scroll-mt-20">
-        <WeekTasks />
+        <WeekTasks showNav={false} />
       </div>
 
       {messages ? (

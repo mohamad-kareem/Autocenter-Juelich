@@ -7,7 +7,7 @@ import GoogleReviews, { GoogleReviewsSkeleton } from "@/app/(components)/GoogleR
 import HowItWorks from "@/app/(components)/HowItWorks";
 import { getCarsSafe } from "@/lib/mobilede";
 import { getGoogleReviews } from "@/lib/googleReviews";
-import { toCardCar } from "@/lib/cars";
+import { toCardCarsWithSold } from "@/lib/soldCars";
 import { getAboutImage, getHeroSlides } from "@/lib/heroImages";
 
 export default async function Home() {
@@ -17,8 +17,8 @@ export default async function Home() {
     getHeroSlides(),
     getAboutImage(),
   ]);
-  const cars = rawCars.map(toCardCar);
-  const available = cars.filter((c) => !c.reserved);
+  const cars = await toCardCarsWithSold(rawCars);
+  const available = cars.filter((c) => !c.reserved && !c.sold);
 
   const tabs = [
     {

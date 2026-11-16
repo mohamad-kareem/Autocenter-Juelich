@@ -8,12 +8,21 @@ export async function middleware(request) {
   const decoded = token ? await verifyToken(token) : null;
 
   const isLoginPage = pathname.startsWith("/login");
-  const isTaskApi = pathname.startsWith("/api/tasks") || pathname.startsWith("/api/messages");
-  const isDashboardPage = pathname.startsWith("/dashboard");
+  const isTaskApi =
+    pathname.startsWith("/api/tasks") ||
+    pathname.startsWith("/api/messages") ||
+    pathname.startsWith("/api/vertraege") ||
+    pathname.startsWith("/api/kunden") ||
+    pathname.startsWith("/api/fahrzeugakten") ||
+    pathname.startsWith("/api/abholungen") ||
+    pathname.startsWith("/api/rotkennzeichen") ||
+    pathname.startsWith("/api/schluessel");
+  const isDashboardPage = pathname.startsWith("/dashboard") || pathname.startsWith("/schluessel");
   const isAdminOnlyPage =
     pathname.startsWith("/dashboard/register") ||
     pathname.startsWith("/dashboard/startseite") ||
     pathname.startsWith("/dashboard/zeiterfassung") ||
+    pathname.startsWith("/dashboard/archiv") ||
     pathname.startsWith("/api/auth/register") ||
     pathname.startsWith("/api/time/records");
 
@@ -44,5 +53,12 @@ export const config = {
     "/api/time/:path*",
     "/api/messages/:path*",
     "/api/tasks/:path*",
+    "/api/vertraege/:path*",
+    "/api/kunden/:path*",
+    "/api/fahrzeugakten/:path*",
+    "/api/abholungen/:path*",
+    "/api/rotkennzeichen/:path*",
+    "/schluessel",
+    "/api/schluessel/:path*",
   ],
 };

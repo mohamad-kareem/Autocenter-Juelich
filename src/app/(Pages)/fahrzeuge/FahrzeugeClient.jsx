@@ -188,8 +188,8 @@ export default function FahrzeugeClient({ initialCars = [] }) {
         String(b.createdAt || "").localeCompare(String(a.createdAt || "")) || (b.year || 0) - (a.year || 0),
     };
     list.sort(sorters[state.sort] || sorters.newest);
-    // reserved cars at the end
-    list.sort((a, b) => Number(a.reserved) - Number(b.reserved));
+    // reserved and sold cars at the end
+    list.sort((a, b) => Number(a.reserved || a.sold) - Number(b.reserved || b.sold));
     return list;
   }, [initialCars, state]);
 

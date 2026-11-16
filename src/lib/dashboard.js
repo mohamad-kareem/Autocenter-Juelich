@@ -2,6 +2,7 @@ import dbConnect from "@/lib/mongodb";
 import ContactMessage from "@/app/models/ContactMessage";
 import TimeRecord from "@/app/models/TimeRecord";
 import Task from "@/app/models/Task";
+import Vehicle from "@/app/models/Vehicle";
 import { getCarsSafe } from "@/lib/mobilede";
 import { getHiddenUserIds } from "@/lib/hiddenUsers";
 
@@ -155,39 +156,52 @@ async function getWeekTime({ userId, isAdmin }) {
   );
 }
 
-/** Open tasks from the Wochenplan: today and the rest of this week. */
-async function getTaskStats() {
-  const berlinDay = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(d);
-  const { start, end } = getWeek();
-  const lastDay = new Date(end);
-  lastDay.setDate(lastDay.getDate() - 1);
-
-  return withTimeout(
-    async () => {
-      await dbConnect();
-      const [today, week] = await Promise.all([
-        Task.countDocuments({ day: berlinDay(new Date()), status: "open" }).maxTimeMS(2000),
-        Task.countDocuments({ day: { $gte: berlinDay(start), $lte: berlinDay(lastDay) }, status: "open" }).maxTimeMS(2000),
-      ]);
-      return { today, week };
-    },
-    { today: 0, week: 0 },
-  );
-}
-
 /** Vehicles currently online on mobile.de (same cached source as the website). */
 async function getCarCount() {
   return withTimeout(async () => (await getCarsSafe()).length, null, 4000);
 }
 
+/** Sold cars that are still waiting for pickup (dashboard cards). */
+async function getSoldCars() {
+  return withTimeout(
+    async () => {
+      await dbConnect();
+      const docs = await Vehicle.find({ phase: "verkauft", sale: { $ne: null }, "sale.handedOverAt": { $in: ["", null] } })
+        .select("name vin keyNumber sale")
+        .sort({ "sale.soldAt": 1 })
+        .limit(60)
+        .maxTimeMS(2000)
+        .lean();
+      const open = await Task.aggregate([
+        { $match: { vehicleId: { $in: docs.map((d) => d._id) }, status: "open" } },
+        { $group: { _id: "$vehicleId", n: { $sum: 1 } } },
+      ]).option({ maxTimeMS: 2000 });
+      const openBy = new Map(open.map((o) => [String(o._id), o.n]));
+      return docs.map((d) => ({
+        _id: String(d._id),
+        name: d.name || "Fahrzeug",
+        vin: d.vin || "",
+        keyNumber: d.keyNumber || "",
+        soldAt: d.sale?.soldAt || "",
+        buyerName: d.sale?.buyerName || "",
+        buyerPhone: d.sale?.buyerPhone || "",
+        buyerAddress: d.sale?.buyerAddress || "",
+        isPrivateSale: Boolean(d.sale?.privateContractId || (!d.sale?.contractId && d.sale?.contractNumber === "Privatvertrag")),
+        openTasks: openBy.get(String(d._id)) || 0,
+      }));
+    },
+    [],
+  );
+}
+
 /** Everything the dashboard overview needs, in one call. */
 export async function getDashboardData({ userId, isAdmin }) {
-  const [messages, week, tasks, cars] = await Promise.all([
+  const [messages, week, cars, sold] = await Promise.all([
     getMessageStats(),
     getWeekTime({ userId, isAdmin }),
-    getTaskStats(),
     isAdmin ? getCarCount() : Promise.resolve(null),
+    getSoldCars(),
   ]);
 
-  return { messages, week, tasks, cars };
+  return { messages, week, cars, sold };
 }

@@ -2,6 +2,9 @@
 const nextConfig = {
   reactCompiler: true,
 
+  // PDF renderer runs as a normal Node package on the server (contract PDFs)
+  serverExternalPackages: ["@react-pdf/renderer"],
+
   images: {
     remotePatterns: [
       {
