@@ -1,6 +1,6 @@
 # Autocenter Jülich – Website
 
-Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · MongoDB · mobile.de Seller API
+Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · mobile.de Seller API · Carvio · Cloudinary
 
 ```bash
 npm install
@@ -11,6 +11,10 @@ npm run build   # production build
 ## Environment variables
 
 See `.env.example`. Put the values in `.env.local` locally and in Vercel → Project → Settings → Environment Variables.
+
+The website runs without a database. Set `CARVIO_URL` and `CARVIO_API_KEY` for contact and sell-your-car submissions. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` for signed photo uploads from the server to the `website-ankauf` folder. All five variables belong on the server. Missing Cloudinary credentials produce an upload error while submissions without photos remain available.
+
+Homepage images come from `public/`, and vehicle availability comes from mobile.de. Legacy staff entry URLs redirect to Carvio.
 
 ### Google reviews (homepage section "Das sagen unsere Kunden")
 
@@ -41,4 +45,5 @@ The assistant knows the live mobile.de inventory, opening hours, financing and w
 | Car card used everywhere | `src/app/(components)/CarCard.jsx` |
 | Google reviews | `src/lib/googleReviews.js`, `src/app/(components)/GoogleReviews.jsx` |
 | AI chat | `src/app/(components)/ChatWidget.jsx`, `src/app/api/chat/route.js` |
-| Staff area header | `src/app/(Pages)/dashboard/layout.jsx` |
+| Carvio form forwarding | `src/lib/carvio.js` |
+| Cloudinary photo uploads | `src/lib/cloudinary.js`, `src/app/api/ankauf/upload/route.js` |

@@ -23,8 +23,6 @@ import CarCard from "@/app/(components)/CarCard";
 import { fetchSingleAd, getCarsSafe, mapAdToUiCar } from "@/lib/mobilede";
 import { formatKm, formatPrice, prettyBrand, toCardCar } from "@/lib/cars";
 import { SITE } from "@/lib/site";
-import { getSoldLookup, isSold, toCardCarsWithSold } from "@/lib/soldCars";
-import StaffCarActions from "./StaffCarActions";
 
 /* ----------------------------- helpers ----------------------------- */
 
@@ -184,8 +182,8 @@ export default async function CarDetailPage({ params }) {
   const ad = await loadAd(id);
   if (!ad) notFound();
 
-  const sold = isSold(await getSoldLookup(), { id: String(ad.mobileAdId || id), vin: ad.vin });
-  const card = { ...toCardCar(mapAdToUiCar(ad)), sold };
+  const card = toCardCar(mapAdToUiCar(ad));
+  const sold = Boolean(card.sold);
   const images = Array.isArray(ad.images) ? ad.images.map((i) => i?.ref).filter(Boolean) : [];
 
   const priceGross = ad?.price?.consumerPriceGross;
@@ -276,7 +274,7 @@ export default async function CarDetailPage({ params }) {
 
   const descBlocks = parseDescription(ad.description);
 
-  const all = (await toCardCarsWithSold(await getCarsSafe())).filter((c) => c.id !== card.id && !c.reserved && !c.sold);
+  const all = (await getCarsSafe()).map(toCardCar).filter((c) => c.id !== card.id && !c.reserved && !c.sold);
   const similar = [
     ...all.filter((c) => c.brand === card.brand),
     ...all
@@ -396,7 +394,6 @@ export default async function CarDetailPage({ params }) {
         {/* Right column – sticky contact card */}
         <aside className="lg:col-span-4">
           <div className="space-y-3 lg:sticky lg:top-[88px]">
-            <StaffCarActions adId={card.id} name={card.title} sold={sold} />
             <div className="card p-4">
               <div className="hidden lg:block">
                 <TitleBlock card={card} ad={ad} priceGross={priceGross} />

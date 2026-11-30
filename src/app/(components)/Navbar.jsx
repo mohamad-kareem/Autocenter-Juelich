@@ -5,8 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, CalendarCheck, ChevronDown, MapPin, Menu, Phone, X } from "lucide-react";
 import Logo from "./Logo";
-import UserMenu, { initialsOf } from "./UserMenu";
-import useSession from "./useSession";
 import { SITE, getOpeningStatus } from "@/lib/site";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
@@ -48,7 +46,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const status = useOpeningStatus();
-  const user = useSession();
 
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -172,17 +169,10 @@ export default function Navbar() {
             >
               Probefahrt
             </Link>
-            {user ? (
-              <>
-                <span className="h-6 w-px bg-white/15" aria-hidden />
-                <UserMenu user={user} variant="dark" showWebsiteLink={false} />
-              </>
-            ) : null}
           </div>
 
           {/* Mobile toggle */}
           <div className="flex items-center justify-end gap-1 lg:hidden">
-            {user && !open ? <UserMenu user={user} variant="dark" showWebsiteLink={false} /> : null}
             <a
               href={SITE.phoneHref}
               aria-label="Anrufen"
@@ -240,20 +230,6 @@ export default function Navbar() {
           </ul>
         </nav>
         <div className="container-ac relative space-y-3 pb-8 pt-4 text-sm text-white/60">
-          {user ? (
-            <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-accent-500 text-[11px] font-bold text-white">
-                {initialsOf(user.name) || "?"}
-              </span>
-              <span className="mr-auto text-[13px] font-medium text-white">{user.name}</span>
-              <Link href="/dashboard" className="btn btn-ghost-light btn-sm rounded-full">
-                Dashboard
-              </Link>
-              <Link href="/dashboard/einstellungen" className="btn btn-ghost-light btn-sm rounded-full">
-                Profil
-              </Link>
-            </div>
-          ) : null}
           {status ? (
             <p className="flex items-center gap-2">
               <span className={cx("h-1.5 w-1.5 rounded-full", status.open ? "bg-emerald-400" : "bg-rose-400")} />

@@ -130,6 +130,7 @@ export default function SellCarForm() {
 
   async function submit(e) {
     e.preventDefault();
+    if (sending || preparing) return;
     const msg = validate(0) || validate(2);
     if (msg) {
       setError(msg);
@@ -138,10 +139,24 @@ export default function SellCarForm() {
     setSending(true);
     setError("");
     try {
-      const body = new FormData();
-      Object.entries(form).forEach(([k, v]) => body.append(k, String(v)));
-      photos.forEach((p) => body.append("photos", p.file));
-      const res = await fetch("/api/ankauf", { method: "POST", body });
+      const photoUrls = [];
+      for (const photo of photos) {
+        if (!photo.uploadedUrl) {
+          const upload = new FormData();
+          upload.append("photo", photo.file);
+          upload.append("website", form.website);
+          const response = await fetch("/api/ankauf/upload", { method: "POST", body: upload });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "Foto-Upload fehlgeschlagen.");
+          photo.uploadedUrl = result.url;
+        }
+        photoUrls.push(photo.uploadedUrl);
+      }
+      const res = await fetch("/api/ankauf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, photos: photoUrls }),
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error || "Senden fehlgeschlagen. Bitte versuchen Sie es erneut.");
@@ -149,8 +164,8 @@ export default function SellCarForm() {
       }
       setDone(true);
       topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch {
-      setError("Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung.");
+    } catch (error) {
+      setError(error.message || "Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung.");
     } finally {
       setSending(false);
     }
@@ -487,7 +502,7 @@ export default function SellCarForm() {
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         ) : (
-          <button type="submit" disabled={sending} className="btn btn-primary btn-sm">
+          <button type="submit" disabled={sending || preparing} className="btn btn-primary btn-sm">
             {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             {sending ? "Wird gesendet …" : "Angebot anfordern"}
           </button>
