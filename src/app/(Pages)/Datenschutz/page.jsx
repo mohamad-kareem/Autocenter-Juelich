@@ -106,13 +106,13 @@ export default function DatenschutzPage() {
             <p>
               Wir verwenden ausschließlich technisch notwendige Speicherfunktionen Ihres Browsers: Ihre Auswahl im
               Cookie-Hinweis wird im lokalen Speicher (localStorage) abgelegt, der Verlauf des Chat-Assistenten nur für
-              die Dauer der Browsersitzung (sessionStorage). Für den Mitarbeiter-Login wird ein Sitzungs-Cookie gesetzt.
+              die Dauer der Browsersitzung (sessionStorage).
               Tracking- oder Werbe-Cookies setzen wir nicht ein.
             </p>
             <Legal>§ 25 Abs. 2 Nr. 2 TDDDG i. V. m. Art. 6 Abs. 1 lit. f DSGVO.</Legal>
           </Section>
 
-          <Section id="kontakt" title="Kontaktformular (E-Mail-Versand)">
+          <Section id="kontakt" title="Kontakt- und Fahrzeugankaufformulare">
             <p>
               Wenn Sie uns über das Kontaktformular schreiben, verarbeiten wir die von Ihnen eingegebenen Daten (z. B.
               Name, E-Mail, Telefon, Betreff, Nachricht), um Ihre Anfrage zu bearbeiten und zu beantworten.
@@ -122,8 +122,10 @@ export default function DatenschutzPage() {
               Interesse an Kommunikation).
             </Legal>
             <p>
-              Ihre Anfrage wird zusätzlich in unserem internen Anfragen-System gespeichert, damit wir sie nachvollziehbar
-              bearbeiten können. Zugriff haben ausschließlich berechtigte Mitarbeitende.
+              Unser Website-Server übermittelt Ihre Anfrage an unser Verwaltungssystem Carvio, damit berechtigte
+              Mitarbeitende sie bearbeiten können. Bei Fahrzeugankauf-Angeboten werden auch Ihre Fahrzeugangaben
+              übermittelt. Hochgeladene Fahrzeugfotos werden über unseren Server bei Cloudinary gespeichert und als
+              Bildlinks an Carvio übergeben.
             </p>
             <p>
               <span className="font-semibold text-ink">Speicherdauer:</span> Wir speichern Ihre Anfrage nur so lange,

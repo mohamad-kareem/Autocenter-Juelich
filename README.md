@@ -14,7 +14,7 @@ See `.env.example`. Put the values in `.env.local` locally and in Vercel → Pro
 
 The website runs without a database. Set `CARVIO_URL` and `CARVIO_API_KEY` for contact and sell-your-car submissions. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` for signed photo uploads from the server to the `website-ankauf` folder. All five variables belong on the server. Missing Cloudinary credentials produce an upload error while submissions without photos remain available.
 
-Homepage images come from `public/`, and vehicle availability comes from mobile.de. Legacy staff entry URLs redirect to Carvio.
+Homepage images come from `public/`, and vehicle availability comes from mobile.de.
 
 ### Google reviews (homepage section "Das sagen unsere Kunden")
 

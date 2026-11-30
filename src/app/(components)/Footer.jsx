@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Lock } from "lucide-react";
 import Logo from "./Logo";
 import OpeningStatus from "./OpeningStatus";
 import { SITE } from "@/lib/site";
@@ -82,10 +81,6 @@ export default function Footer() {
       <div className="border-t border-white/15">
         <div className="container-ac flex flex-col gap-1.5 py-4 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} · Alle Rechte vorbehalten</p>
-          <Link href="/login" className="inline-flex items-center gap-1 transition hover:text-white">
-            <Lock className="h-3 w-3" />
-            Mitarbeiter
-          </Link>
         </div>
       </div>
     </footer>
