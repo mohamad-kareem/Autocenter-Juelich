@@ -1,24 +1,24 @@
 export const DEFAULT_HERO_SLIDES = [
   {
-    src: "/hero-showroom.jpg",
+    src: "/center-showroom.jpg",
     alt: "Showroom von Autocenter Jülich mit Gebrauchtwagen",
     position: "object-[center_55%]",
   },
   {
-    src: "/center.jpg",
-    alt: "Showroom von Autocenter Jülich mit Verkauf und Finanzierung",
-    position: "object-[center_40%]",
+    src: "/center-aerial.jpg",
+    alt: "Luftaufnahme des Autocenter Jülich und des Fahrzeugbestands",
+    position: "object-[center_60%]",
   },
   {
-    src: "/center2.jpeg",
-    alt: "Gebrauchtwagen im Showroom von Autocenter Jülich",
-    position: "object-[center_60%]",
+    src: "/center-exterior.jpg",
+    alt: "Beleuchteter Showroom von Autocenter Jülich am Abend",
+    position: "object-[center_45%]",
   },
 ];
 
 /** Bundled picture for the "Autokauf mit gutem Gefühl" section. */
 export const DEFAULT_ABOUT_IMAGE = {
-  src: "/center2.jpeg",
+  src: "/center-showroom.jpg",
   alt: "Fahrzeuge im Showroom von Autocenter Jülich",
 };
 

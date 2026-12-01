@@ -36,7 +36,7 @@ export const metadata = {
     type: "website",
     locale: "de_DE",
     siteName: SITE.name,
-    images: ["/center.jpg"],
+    images: ["/center-exterior.jpg"],
   },
 };
 
@@ -51,7 +51,7 @@ const localBusinessJsonLd = {
   url: SITE.url,
   telephone: SITE.phoneIntl,
   email: SITE.email,
-  image: `${SITE.url}/center.jpg`,
+  image: `${SITE.url}/center-exterior.jpg`,
   address: {
     "@type": "PostalAddress",
     streetAddress: SITE.street,

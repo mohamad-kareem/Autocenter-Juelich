@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, MapPin, Repeat, ShieldCheck, Star, Wallet } from "lucide-react";
 import Reveal from "./Reveal";
 import { SITE } from "@/lib/site";
+import { DEFAULT_ABOUT_IMAGE } from "@/lib/heroImages";
 
 const BENEFITS = [
   {
@@ -32,7 +33,7 @@ const BENEFITS = [
 
 /** "Warum wir" – clean split section: one showroom photo + benefit list. */
 export default function Features({ rating, image }) {
-  const photo = image?.src ? image : { src: "/center2.jpeg", alt: "Fahrzeuge im Showroom von Autocenter Jülich" };
+  const photo = image?.src ? image : DEFAULT_ABOUT_IMAGE;
   const ratingValue = (rating?.rating ?? SITE.googleRatingFallback.rating).toFixed(1).replace(".", ",");
   const ratingCount = rating?.count ?? SITE.googleRatingFallback.count;
 

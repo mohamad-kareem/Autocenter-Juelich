@@ -7,26 +7,9 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, ChevronDown, Search, Star } from "lucide-react";
 import { PRICE_STEPS, formatNumber, fuelLabel, prettyBrand } from "@/lib/cars";
 import { SITE } from "@/lib/site";
+import { DEFAULT_HERO_SLIDES } from "@/lib/heroImages";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
-
-const FALLBACK_SLIDES = [
-  {
-    src: "/hero-showroom.jpg",
-    alt: "Showroom von Autocenter Jülich mit Gebrauchtwagen",
-    position: "object-[center_55%]",
-  },
-  {
-    src: "/center.jpg",
-    alt: "Showroom von Autocenter Jülich mit Verkauf und Finanzierung",
-    position: "object-[center_40%]",
-  },
-  {
-    src: "/center2.jpeg",
-    alt: "Gebrauchtwagen im Showroom von Autocenter Jülich",
-    position: "object-[center_60%]",
-  },
-];
 
 /**
  * Full-bleed hero with crossfading showroom photos and a floating quick search.
@@ -34,7 +17,7 @@ const FALLBACK_SLIDES = [
  */
 export default function HeroSectionWithSearch({ cars = [], rating, slides }) {
   const router = useRouter();
-  const SLIDES = slides?.length ? slides : FALLBACK_SLIDES;
+  const SLIDES = slides?.length ? slides : DEFAULT_HERO_SLIDES;
   const [slide, setSlide] = useState(0);
   const [brand, setBrand] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
